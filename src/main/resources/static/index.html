@@ -57,11 +57,28 @@
         <span class="mono">currency:8, account:20, fx_rate:30, transfer:200</span>.</p>
     </div>
 
+    <div class="panel">
+      <h2>Look up a pair</h2>
+      <p class="lede" style="margin-bottom:.6rem">
+        Query one pair directly via <span class="mono">GET /api/rates/{base}/{quote}</span>.
+      </p>
+      <div class="lookup-row">
+        <label for="lookup-base" class="status">Base</label>
+        <select id="lookup-base" aria-label="Base currency"></select>
+        <label for="lookup-quote" class="status">Quote</label>
+        <select id="lookup-quote" aria-label="Quote currency"></select>
+        <button id="lookup-btn" type="button">Look up rate</button>
+      </div>
+      <p id="lookup-result" class="status">Loading available pairs…</p>
+    </div>
+
     <p class="footer-note">
       Start with the <a class="link" href="/currencies.html">Currencies</a> page, read how it's
       built in <span class="mono">com.fx.sample</span>, then copy that slice for your first
       real feature. Full guidance: <span class="mono">README.md</span>.
     </p>
   </main>
+
+  <script src="/js/pair-lookup.js"></script>
 </body>
 </html>

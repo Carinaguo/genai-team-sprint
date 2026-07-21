@@ -1,9 +1,12 @@
 package com.fx.rates;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.NoSuchElementException;
 
 /**
  * Rates feature — GET /api/rates -> 200 + JSON array of the latest rate per pair.
@@ -22,5 +25,13 @@ public class RateController {
     @GetMapping("/api/rates")
     public List<Rate> all() {
         return repo.findLatest();
+    }
+
+    @GetMapping("/api/rates/{base}/{quote}")
+    public Rate one(@PathVariable String base, @PathVariable String quote) {
+        String baseCode = base.toUpperCase(Locale.ROOT);
+        String quoteCode = quote.toUpperCase(Locale.ROOT);
+        return repo.findLatestByPair(baseCode, quoteCode)
+                .orElseThrow(() -> new NoSuchElementException("unknown pair: " + baseCode + "/" + quoteCode));
     }
 }
