@@ -27,8 +27,11 @@ function renderConversion(result) {
 }
 
 async function requestConversion(base, quote, amount) {
-  const params = new URLSearchParams({ base, quote, amount });
-  const response = await fetch(`/api/convert?${params.toString()}`);
+  const response = await fetch('/api/transfers', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ base, quote, amount: Number(amount) })
+  });
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}));
     throw new Error(payload.error || `HTTP ${response.status}`);
