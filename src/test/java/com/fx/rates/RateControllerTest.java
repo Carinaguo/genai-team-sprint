@@ -105,4 +105,20 @@ class RateControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("amount must be greater than 0"));
     }
+
+        @Test
+        void missingAmountReturnsCleanJsonError() throws Exception {
+                mvc.perform(get("/api/convert?base=EUR&quote=USD"))
+                                .andExpect(status().isBadRequest())
+                                .andExpect(jsonPath("$.error").value("amount is required"))
+                                .andExpect(jsonPath("$.trace").doesNotExist());
+        }
+
+        @Test
+        void nonNumericAmountReturnsCleanJsonError() throws Exception {
+                mvc.perform(get("/api/convert?base=EUR&quote=USD&amount=abc"))
+                                .andExpect(status().isBadRequest())
+                                .andExpect(jsonPath("$.error").value("amount must be numeric"))
+                                .andExpect(jsonPath("$.trace").doesNotExist());
+        }
 }
