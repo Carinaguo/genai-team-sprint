@@ -2,8 +2,10 @@ package com.fx.rates;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Locale;
 import java.util.NoSuchElementException;
@@ -17,9 +19,11 @@ import java.util.NoSuchElementException;
 public class RateController {
 
     private final RateRepository repo;
+    private final ConversionService conversionService;
 
-    public RateController(RateRepository repo) {
+    public RateController(RateRepository repo, ConversionService conversionService) {
         this.repo = repo;
+        this.conversionService = conversionService;
     }
 
     @GetMapping("/api/rates")
@@ -33,5 +37,12 @@ public class RateController {
         String quoteCode = quote.toUpperCase(Locale.ROOT);
         return repo.findLatestByPair(baseCode, quoteCode)
                 .orElseThrow(() -> new NoSuchElementException("unknown pair: " + baseCode + "/" + quoteCode));
+    }
+
+    @GetMapping("/api/convert")
+    public ConversionResult convert(@RequestParam String base,
+                                    @RequestParam String quote,
+                                    @RequestParam BigDecimal amount) {
+        return conversionService.convert(base, quote, amount);
     }
 }

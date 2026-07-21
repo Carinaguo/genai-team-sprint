@@ -29,6 +29,9 @@ class RateControllerTest {
     @MockBean
     RateRepository repo;
 
+        @MockBean
+        ConversionService conversionService;
+
     @Test
     void returnsLatestRatesAsJson() throws Exception {
         when(repo.findLatest()).thenReturn(List.of(
@@ -72,5 +75,34 @@ class RateControllerTest {
         mvc.perform(get("/api/rates/EUR/XXX"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error").value("unknown pair: EUR/XXX"));
+    }
+
+    @Test
+    void convertsAmountWithFeeAndTotal() throws Exception {
+        when(conversionService.convert("EUR", "USD", new BigDecimal("100"))).thenReturn(
+                new ConversionResult(
+                        new BigDecimal("100.00"),
+                        new BigDecimal("1.0818"),
+                        new BigDecimal("108.18"),
+                        new BigDecimal("1.00"),
+                        new BigDecimal("107.18")));
+
+        mvc.perform(get("/api/convert?base=EUR&quote=USD&amount=100"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.amount").value(100.00))
+                .andExpect(jsonPath("$.rate").value(1.0818))
+                .andExpect(jsonPath("$.converted").value(108.18))
+                .andExpect(jsonPath("$.fee").value(1.00))
+                .andExpect(jsonPath("$.total").value(107.18));
+    }
+
+    @Test
+    void rejectsNonPositiveConversionAmount() throws Exception {
+        when(conversionService.convert("EUR", "USD", BigDecimal.ZERO))
+                .thenThrow(new IllegalArgumentException("amount must be greater than 0"));
+
+        mvc.perform(get("/api/convert?base=EUR&quote=USD&amount=0"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("amount must be greater than 0"));
     }
 }
