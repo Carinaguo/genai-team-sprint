@@ -29,6 +29,9 @@ class RateContractTest {
     @MockBean
     RateRepository repo;
 
+    @MockBean
+    ConversionService conversionService;
+
     @Test
     void ratesEndpointHonoursItsContract() throws Exception {
         when(repo.findLatest()).thenReturn(List.of(
