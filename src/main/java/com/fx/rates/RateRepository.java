@@ -5,6 +5,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Rates feature — data access over the seeded `fx_rate` table (history: many rows per pair).
@@ -41,4 +42,16 @@ public class RateRepository {
                 ORDER BY r.base_code, r.quote_code
                 """, MAPPER);
     }
+
+        public Optional<Rate> findLatestByPair(String base, String quote) {
+                List<Rate> rows = jdbc.query("""
+                                SELECT r.base_code AS base, r.quote_code AS quote, r.rate, r.rate_date
+                                FROM fx_rate r
+                                WHERE r.base_code = ?
+                                    AND r.quote_code = ?
+                                ORDER BY r.rate_date DESC
+                                LIMIT 1
+                                """, MAPPER, base, quote);
+                return rows.stream().findFirst();
+        }
 }
